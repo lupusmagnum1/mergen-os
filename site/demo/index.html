@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try Mergen OS in your browser — the AI that asks first</title>
+<meta name="description" content="A 60-second interactive demo of Mergen OS: ask for something, see the approval card, approve or reject, undo, and hit the kill switch. Simulated; nothing leaves your browser.">
+<link rel="icon" href="../favicon.ico">
+<style>
+:root{--bg:#05070b;--panel:#0c0f15;--ln:#1c2330;--tx:#e8ecf2;--mu:#a3acba;--fa:#5c6575;--rd:#ff3056;--cy:#28d9ec;--gr:#35e0a1;--am:#ffb547}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+a{color:var(--cy)}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:22px;margin:0;letter-spacing:.02em}
+h1 b{color:var(--cy)}
+.sim{background:#1a1406;border:1px solid #5a4410;color:var(--am);padding:8px 12px;border-radius:8px;font-size:13px;margin:14px 0}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.panel h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fa);margin:0 0 10px}
+#chat{min-height:300px;max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.m{padding:9px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap}
+.me{align-self:flex-end;background:#10242b;border:1px solid #17434d}
+.ai{align-self:flex-start;background:#12151d;border:1px solid var(--ln)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ln);background:#121722;color:var(--tx);padding:8px 12px}
+button:hover:not(:disabled){border-color:var(--cy)}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.ok{border-color:#1f6a52;color:var(--gr)}
+.no{border-color:#6a1f2f;color:var(--rd)}
+.card{border:1px solid #5b1f2c;background:#140b0f;border-radius:10px;padding:12px;align-self:stretch}
+.card .t{font-weight:700;margin-bottom:4px}
+.card .w{color:var(--mu);font-size:14px;margin-bottom:8px}
+.card pre{margin:0 0 10px;padding:8px 10px;background:#06080c;border-radius:6px;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow:auto}
+.risk{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid var(--am);color:var(--am);margin-left:8px}
+.kill{width:100%;margin-top:12px;border-color:#6a1f2f;color:var(--rd);font-weight:700;letter-spacing:.08em}
+.kill.on{background:var(--rd);color:#fff}
+#rec{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+#rec li{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+#rec .s{color:var(--gr)} #rec .x{color:var(--rd)} #rec .u{color:var(--am)}
+.mu{color:var(--mu);font-size:14px}
+.cta{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.cta a{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--cy);text-decoration:none;font-weight:600}
+.cta a.p{background:var(--cy);color:#02171b}
+.srOnly{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><b>Mergen</b> OS &middot; try it</h1>
+  <a href="https://github.com/lupusmagnum1/mergen-os">GitHub &rarr;</a>
+</header>
+<p class="mu">Mergen is a local-first AI assistant for your PC that <b>asks before it acts</b> and keeps receipts. Pick a request below and see what you would be asked.</p>
+<div class="sim" role="note"><b>Simulated demo.</b> No AI model is running and nothing leaves your browser. The cards below mirror what the real app shows.</div>
+
+<div class="grid">
+  <section class="panel" aria-label="Conversation">
+    <h2>Chat</h2>
+    <div id="chat" aria-live="polite"></div>
+    <div class="chips" id="chips">
+      <button data-k="todo">Add to my to-do list</button>
+      <button data-k="file">Write a file in my workspace</button>
+      <button data-k="mail">Email a customer</button>
+      <button data-k="cmd">Delete old downloads</button>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Receipts and safety">
+    <h2>Today's receipt</h2>
+    <ul id="rec"><li class="mu">Nothing yet. Every action Mergen takes lands here, with an undo.</li></ul>
+    <button class="kill" id="kill" aria-pressed="false">KILL SWITCH</button>
+    <p class="mu" id="killmsg" style="margin:8px 0 0">Stops everything at once. Try it while a card is waiting.</p>
+  </aside>
+</div>
+
+<div class="cta">
+  <a class="p" href="https://github.com/lupusmagnum1/mergen-os/releases/latest">Download for Windows</a>
+  <a href="https://github.com/lupusmagnum1/mergen-os">Star on GitHub</a>
+  <a href="https://github.com/lupusmagnum1/mergen-os/blob/main/docs/SECURITY-MODEL.md">How the safety model works</a>
+</div>
+</div>
+
+<script>
+(function(){
+  var chat=document.getElementById('chat'), rec=document.getElementById('rec'), chips=document.getElementById('chips');
+  var kill=document.getElementById('kill'), killmsg=document.getElementById('killmsg');
+  var killed=false, n=0, first=true;
+  var S={
+    todo:{ask:'Create a to-do list: review the supplier quote, draft a follow-up to Nordbau',
+      instant:'Added to your to-do list:\n- review the supplier quote\n- draft a follow-up to Nordbau',rec:'To-do list: 2 items added',undo:'removed the 2 items'},
+    file:{ask:'Write weekly-summary.txt in my workspace: "3 quotes sent this week"',
+      title:'Wants to write a file',risk:'write',why:'“Write weekly-summary.txt in my workspace…”',
+      detail:'path: workspace/weekly-summary.txt\ncontent: 3 quotes sent this week',
+      done:'Wrote workspace/weekly-summary.txt',rec:'Wrote weekly-summary.txt',undo:'deleted weekly-summary.txt'},
+    mail:{ask:'Email anna.keller@example.com that the quote is attached',
+      title:'Wants to send an email',risk:'external',why:'“Email anna.keller@example.com that the quote is attached”',
+      detail:'to: anna.keller@example.com\nsubject: Your quote\nattachment: quote-1042.pdf',
+      done:'Email sent to anna.keller@example.com',rec:'Email to anna.keller@example.com',undo:null,two:true},
+    cmd:{ask:'Delete everything older than 90 days in Downloads',
+      title:'Wants to move 38 files to the Recycle Bin',risk:'delete',why:'“Delete everything older than 90 days in Downloads”',
+      detail:'folder: Downloads\nolder than: 90 days\nfiles: 38 (1.2 GB)\nmode: Recycle Bin, not permanent',
+      done:'Moved 38 files to the Recycle Bin',rec:'38 old downloads to Recycle Bin',undo:'restored 38 files'}
+  };
+  function el(c,t){var d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;return d}
+  function say(c,t){var d=el('m '+c,t);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+  function addRec(text,cls,label,undoText){
+    if(first){rec.innerHTML='';first=false}
+    var li=document.createElement('li');var a=document.createElement('span');a.textContent=text;li.appendChild(a);
+    var r=document.createElement('span');r.className=cls;r.textContent=label;li.appendChild(r);
+    if(undoText){var b=document.createElement('button');b.textContent='Undo';b.onclick=function(){b.remove();r.className='u';r.textContent='undone';say('ai','Undone: '+undoText+'.')};li.appendChild(b)}
+    rec.appendChild(li);
+  }
+  function ask(k){
+    if(killed){say('ai','The kill switch is on. Nothing runs until you turn it off.');return}
+    var s=S[k];say('me',s.ask);
+    if(s.instant){setTimeout(function(){say('ai',s.instant);addRec(s.rec,'s','done',s.undo)},350);return}
+    setTimeout(function(){
+      var c=el('m card');n++;
+      var t=el('t',s.title);var rk=document.createElement('span');rk.className='risk';rk.textContent=s.risk;t.appendChild(rk);c.appendChild(t);
+      c.appendChild(el('w','Because you said: '+s.why));
+      var p=document.createElement('pre');p.textContent=s.detail;c.appendChild(p);
+      var ok=document.createElement('button');ok.className='ok';ok.textContent=s.two?'Approve (asks once more)':'Approve';
+      var no=document.createElement('button');no.className='no';no.textContent='Reject';
+      var row=el('',null);row.style.display='flex';row.style.gap='8px';row.appendChild(ok);row.appendChild(no);c.appendChild(row);
+      c.dataset.open='1';chat.appendChild(c);chat.scrollTop=chat.scrollHeight;
+      function close(){c.dataset.open='';ok.disabled=true;no.disabled=true}
+      ok.onclick=function(){
+        if(killed){say('ai','Blocked by the kill switch. Nothing was done.');close();return}
+        if(s.two&&!ok.dataset.once){ok.dataset.once='1';ok.textContent='Confirm exactly: send to anna.keller@example.com';return}
+        close();say('ai',s.done+'.');addRec(s.rec,'s','done',s.undo);
+      };
+      no.onclick=function(){close();say('ai','Rejected. Nothing was done.');addRec(s.rec,'x','rejected',null)};
+    },450);
+  }
+  chips.addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(b)ask(b.dataset.k)});
+  kill.onclick=function(){
+    killed=!killed;kill.classList.toggle('on',killed);kill.setAttribute('aria-pressed',killed);
+    killmsg.textContent=killed?'ON: every waiting request was cancelled and new ones are refused.':'Stops everything at once. Try it while a card is waiting.';
+    if(killed){[].forEach.call(chat.querySelectorAll('.card[data-open="1"]'),function(c){c.dataset.open='';[].forEach.call(c.querySelectorAll('button'),function(b){b.disabled=true});addRec('Pending request','x','cancelled',null)});say('ai','Kill switch on. Everything stopped.')}
+    else say('ai','Kill switch off. I am listening again.');
+  };
+  say('ai','Hi, I am Mergen. Pick a request on the left and watch what I ask you first.');
+})();
+</script>
+</body>
+</html>

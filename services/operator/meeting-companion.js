@@ -9,8 +9,10 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 
 const REPO = path.resolve(__dirname, '..', '..');
-const DATA_DIR = path.join(REPO, 'data');
-const VAULT_MEETINGS_DIR = path.join(REPO, 'vault', 'meetings');
+// MERGEN_DATA_DIR (testler / izole calistirma) verilmisse toplanti verisi ve notlari ORAYA yazilir;
+// yoksa eski yerlesim (repo/data ve repo/vault/meetings) aynen kalir. Aksi halde test kosulari gercek verini kirletirdi.
+const DATA_DIR = path.resolve(process.env.MERGEN_DATA_DIR || path.join(REPO, 'data'));
+const VAULT_MEETINGS_DIR = process.env.MERGEN_DATA_DIR ? path.join(DATA_DIR, 'vault', 'meetings') : path.join(REPO, 'vault', 'meetings');
 const MEETINGS_FILE = path.join(DATA_DIR, 'meetings.json');
 const AUDIO_SIDECAR = path.join(REPO, 'sidecars', 'meeting_audio.py');
 
