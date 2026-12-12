@@ -77,3 +77,12 @@ require('node:test')('2026-11-11 canli tur 3: "yapılacaklara X ekle" (madde ort
   const b = C.intent('alışveriş listeme süt, ekmek ekle'); assert.deepEqual(b.items, ['süt', 'ekmek']);
   const c = C.intent('yapılacaklara ekle: fatura öde'); assert.deepEqual(c.items, ['fatura öde'], 'eski bicim degismedi');
 });
+
+test('2026-12-12 canli deneme: "yapilacaklar listesi olustur: ..." ve "bana" oneki hizli yolda dogru calisir', () => {
+  assert.deepEqual(C.intent('Yarın için 3 maddelik bir yapılacaklar listesi oluştur: rapor yaz, diş randevusu al, market', { now }),
+    { kind: 'todo_add', en: false, items: ['rapor yaz', 'diş randevusu al', 'market'] });
+  assert.deepEqual(C.intent('create a to-do list: milk, eggs', { now }), { kind: 'todo_add', en: true, items: ['milk', 'eggs'] });
+  assert.equal(C.intent('yapılacaklar listesi oluştur', { now }), null, 'madde yoksa model devralir');
+  const r = C.intent('10 dakika sonra bana su içmeyi hatırlat', { now });
+  assert.ok(r && !/^bana\b/i.test(r.text || ''), 'hatirlatici metni "bana" ile baslamaz: ' + JSON.stringify(r));
+});

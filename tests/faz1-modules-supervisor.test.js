@@ -47,7 +47,8 @@ test('SidecarSupervisor: resolves python and auto-restarts up to maxRestarts', a
     const sup = new SidecarSupervisor({ spawnImpl: fakeSpawn });
     const res = sup.start('test_sc', { script: tmpScript, maxRestarts: 2, cooldownMs: 15 });
     assert.equal(res.started, true);
-    await new Promise(r => setTimeout(r, 150));
+    // Sabit 150 ms yuk altinda (paralel test kosusu) yetmiyordu: kosul olusana kadar en fazla 3 sn bekle.
+    for (let i = 0; i < 150 && !(spawnCount >= 3 && sup.status().sidecars.test_sc.status === 'crashed'); i++) await new Promise(r => setTimeout(r, 20));
     const st = sup.status();
     assert.equal(spawnCount, 3); // 1 initial + 2 restarts
     assert.equal(st.sidecars.test_sc.status, 'crashed');

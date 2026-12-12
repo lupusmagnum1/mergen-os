@@ -9,7 +9,8 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MEETINGS_DIR = path.join(ROOT, 'vault', 'meetings');
+// meeting-companion ile ayni kural: MERGEN_DATA_DIR verilmisse oradaki vault/meetings indekslenir (gercek notlar karismaz).
+const MEETINGS_DIR = process.env.MERGEN_DATA_DIR ? path.join(path.resolve(process.env.MERGEN_DATA_DIR), 'vault', 'meetings') : path.join(ROOT, 'vault', 'meetings');
 const VEC_DIM = 128;
 const SYNC_TTL_MS = 3 * 60 * 1000; // 3 minutes throttle for auto-sync
 

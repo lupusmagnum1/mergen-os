@@ -135,7 +135,7 @@ class HUDServer {
       return res.end(html);
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(p).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-    fs.createReadStream(p).pipe(res);
+    require('./core/safe-stream').pipe(fs.createReadStream(p), res);
   }
 
   start() {
@@ -314,7 +314,7 @@ class HUDServer {
             if (!thumbPath) { res.writeHead(404); return res.end(); }
             const st = fs.statSync(thumbPath);
             res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': st.size, 'Cache-Control': 'max-age=300' });
-            return fs.createReadStream(thumbPath).pipe(res);
+            return require('./core/safe-stream').pipe(fs.createReadStream(thumbPath), res);
           }
           if (vm[2] === 'file') {
             if (!videoPath || !fs.existsSync(videoPath)) { res.writeHead(404); return res.end(); }
@@ -322,10 +322,10 @@ class HUDServer {
             if (range) {
               const [a, b] = range.replace(/bytes=/, '').split('-'); const start = Number(a), end = b ? Number(b) : Math.min(st.size - 1, start + 2e6);
               res.writeHead(206, { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
-              return fs.createReadStream(videoPath, { start, end }).pipe(res);
+              return require('./core/safe-stream').pipe(fs.createReadStream(videoPath, { start, end }), res);
             }
             res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': st.size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'max-age=300' });
-            return fs.createReadStream(videoPath).pipe(res);
+            return require('./core/safe-stream').pipe(fs.createReadStream(videoPath), res);
           }
         }
         if (req.method === 'GET' && url.pathname === '/api/social') return this.json(res, 200, await this.services.social());
@@ -398,7 +398,7 @@ class HUDServer {
         }
         if (url.pathname === '/api/products' && req.method === 'GET') return this.json(res, 200, this.services.products.list());
         { const pm = url.pathname.match(/^\/api\/product\/(\d+)\/(pdf|cover)$/);
-          if (pm && req.method === 'GET') { const f = this.services.products.file(+pm[1], pm[2]); if (!f) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': pm[2] === 'pdf' ? 'application/pdf' : 'image/png' }); return require('fs').createReadStream(f).pipe(res); } }
+          if (pm && req.method === 'GET') { const f = this.services.products.file(+pm[1], pm[2]); if (!f) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': pm[2] === 'pdf' ? 'application/pdf' : 'image/png' }); return require('./core/safe-stream').pipe(require('fs').createReadStream(f), res); } }
         if (url.pathname === '/api/products' && req.method === 'POST') { const b = await this.body(req); const P = this.services.products;
           if (b.ideas) return this.json(res, 200, await P.ideas({ niche: b.ideas }));
           if (b.build) { P.build(+b.build).catch(() => {}); return this.json(res, 200, { started: +b.build }); }
@@ -492,6 +492,8 @@ class HUDServer {
             try { pArgs = JSON.parse(r.args || '{}'); } catch (_) { /* json */ }
             const diff = makeDiffPreview ? makeDiffPreview(r.tool, pArgs, r.reason) : null;
             const plain = plainCard ? plainCard(r.tool, pArgs, r.reason) : null;
+            // 2026-12-12: model gerekce vermediyse karta kullanicinin kendi istegi yazilir ("neden onay istiyor?" sorusunun cevabi).
+            if (plain && !plain.why) { try { const q = db.prepare("SELECT content FROM messages WHERE channel=? AND role='user' AND ts<=? ORDER BY id DESC LIMIT 1").get(r.channel, r.ts); if (q && q.content) plain.why = '\u201C' + String(q.content).replace(/\s+/g, ' ').trim().slice(0, 200) + '\u201D'; } catch (_) { /* mesaj tablosu */ } }
             return {
               ...(r.status === 'pending' ? { ...r, twoStep: SA.twoStep(r.tool) } : r),
               diff, plain

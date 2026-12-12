@@ -22,13 +22,16 @@ const TODO_TR_HEAD = /^(?:mergen\s*[,:]?\s*)?(?:yapılacaklar(?:ım)?(?:\s+liste
 const TODO_TR_TAIL = /^(?:mergen\s*[,:]?\s*)?(.+?)\s*[:\-–]?\s+(?:yapılacaklar(?:ım)?(?:\s+listem)?(?:a|e)|yapılacak\s+listem(?:e)|listem(?:e))\s+ekle$/iu;
 // 2026-11-11 canli: "yapılacaklara denetim raporunu oku ekle" (madde ortada) eslesmiyor, modele gidiyordu
 const TODO_TR_MID = /^(?:mergen\s*[,:]?\s*)?(?:yapılacaklar(?:ım)?(?:\s+listem)?(?:a|e)|yapılacak\s+listem(?:e)|listem(?:e)|alışveriş\s+listem(?:e))\s+(.+?)\s+ekle$/iu;
+// 2026-12-12 canli deneme: "yarin icin 3 maddelik bir yapilacaklar listesi olustur: a, b, c" hizli yolda taninmiyor, model arac cagirmayinca hicbir sey eklenmiyordu
+const TODO_TR_CREATE = /^(?:mergen\s*[,:]?\s*)?(?:(?:yarın|bugün|bu\s+hafta)\s+için\s+)?(?:(?:bir|\d+\s+maddelik)\s+)*(?:yapılacaklar|yapılacak|alışveriş|görev)\s+listesi\s+(?:oluştur|hazırla|yap|çıkar|kur|başlat)\s*[:\-–]\s*(.+)$/iu;
+const TODO_EN_CREATE = /^(?:create|make|start)\s+(?:a\s+)?(?:to-?do|todo|task|shopping)\s+list(?:\s+for\s+\w+)?\s*[:\-–]\s*(.+)$/i;
 const TODO_EN_HEAD = /^add\s+to\s+my\s+(?:to-?do(?:\s+list)?|todo\s+list|list|tasks)\s*[:\-–]?\s*(.+)$/i;
 const TODO_EN_TAIL = /^add\s+(.+?)\s+to\s+my\s+(?:to-?do(?:\s+list)?|todo\s+list|list|tasks)$/i;
 
 function todoIntent(body, tags) {
   let m, en = false;
-  if ((m = TODO_TR_HEAD.exec(body)) || (m = TODO_TR_TAIL.exec(body)) || (m = TODO_TR_MID.exec(body))) en = false;
-  else if ((m = TODO_EN_HEAD.exec(body)) || (m = TODO_EN_TAIL.exec(body))) en = true;
+  if ((m = TODO_TR_HEAD.exec(body)) || (m = TODO_TR_TAIL.exec(body)) || (m = TODO_TR_MID.exec(body)) || (m = TODO_TR_CREATE.exec(body))) en = false;
+  else if ((m = TODO_EN_HEAD.exec(body)) || (m = TODO_EN_TAIL.exec(body)) || (m = TODO_EN_CREATE.exec(body))) en = true;
   else return null;
   const items = String(m[1]).split(/\s*[,;]\s*/).map(x => squash(x).replace(/[.!]+$/, '')).filter(x => x.length >= 2);
   if (!items.length || items.length > 10 || items.some(x => x.length > 160)) return null;
@@ -57,7 +60,7 @@ function reminderIntent(body, tags, now) {
   const a = AFTER_TR.exec(rest + ' ');
   if (a) {
     const n = Number(a[1]); const mins = /saat/iu.test(a[2]) ? n * 60 : n;
-    const text = squash(imperative(rest.slice(a[0].length).trim()));
+    const text = squash(imperative(rest.slice(a[0].length).trim())).replace(/^bana\s+/iu, '');
     if (mins < 1 || mins > 7 * 1440 || text.length < 2 || text.length > 200) return null;
     return { kind: 'reminder_set', en: false, text: withTags(text, tags), args: { inMinutes: mins } };
   }

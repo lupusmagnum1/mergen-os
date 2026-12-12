@@ -49,7 +49,7 @@ function streamSecureFile(res, absPath, mime, size, disposition = 'inline') {
     'Cache-Control': 'private, max-age=60',
     'Content-Disposition': `${disposition}; filename*=UTF-8''${encodeURIComponent(path.basename(absPath))}`,
   });
-  fs.createReadStream(absPath).pipe(res);
+  require('../core/safe-stream').pipe(fs.createReadStream(absPath), res);
 }
 
 module.exports = function register(router) {
@@ -57,6 +57,24 @@ module.exports = function register(router) {
   const safe = fn => async ctx => {
     try { await fn(ctx); } catch (e) { ctx.json(e.status || 400, { error: e.message || 'Business API error', ...(e.code ? { code: e.code } : {}) }); }
   };
+
+  // Zero-duplication upstream bridge to standalone Mergen Business (:3010) when MERGEN_BUSINESS_UPSTREAM is configured
+  router.add('GET', /^\/api\/business\/.+/, async (ctx) => {
+    const upstream = String(process.env.MERGEN_BUSINESS_UPSTREAM || '').trim().replace(/\/$/, '');
+    if (!upstream || process.env.MERGEN_TEST_MODE === '1') return false;
+    try {
+      const headers = { Accept: 'application/json' };
+      if (ctx.req && ctx.req.hudRemote) headers['X-Forwarded-For'] = 'remote';
+      const r = await fetch(upstream + ctx.url.pathname + ctx.url.search, { method: 'GET', headers, signal: AbortSignal.timeout(4000) });
+      const ct = r.headers.get('content-type') || 'application/json; charset=utf-8';
+      const buf = Buffer.from(await r.arrayBuffer());
+      ctx.res.writeHead(r.status, { 'Content-Type': ct, 'Cache-Control': 'no-store', 'X-Mergen-Upstream': 'mergen-business' });
+      ctx.res.end(buf);
+      return;
+    } catch (_) {
+      return false; // Upstream offline -> fall through to local store
+    }
+  });
 
   function pickCompany(url, bodyObj) {
     const store = B().store;
@@ -101,7 +119,7 @@ module.exports = function register(router) {
       const updated = B().store.updateCompanyProfile(co.id, b);
       json(200, { ok: true, company: updated });
     }), { local: true })
-    .add('POST', '/api/business/ask', safe(async ({ url, body, json }) => {
+    .add('POST', '/api/business/ask', safe(async ({ req, url, body, json }) => {
       const b = (await body()) || {};
       const co = pickCompany(url, b);
       if (!co) return json(400, { error: 'Aktif firma yok' });
@@ -117,7 +135,20 @@ module.exports = function register(router) {
             snippet: h.snippet, score: h.score, sourceTs: h.sourceTs, matchedBy: h.matchedBy,
           }))
         : [];
-      json(200, { ok: true, ...kb, meetingMatches, unifiedMatches });
+      const hm = tryLoad('../business/hubspot-mirror');
+      const hubspotMatches = (hm && typeof hm.searchHubspotMirror === 'function')
+        ? hm.searchHubspotMirror(q, { limit: Number(b.k) || 6, redactPii: !!(req && req.hudRemote) })
+        : [];
+      json(200, { ok: true, ...kb, meetingMatches, unifiedMatches, hubspotMatches });
+    }))
+    .add('GET', '/api/business/hubspot-sync', safe(({ req, url, json }) => {
+      const hm = tryLoad('../business/hubspot-mirror');
+      if (!hm) return json(200, { ok: true, available: false, counts: { companies: 0, contacts: 0, deals: 0, tasks: 0 }, total: 0, matches: [] });
+      const summary = hm.getHubspotMirrorSummary();
+      const q = url.searchParams.get('q') || '';
+      const limit = Number(url.searchParams.get('limit')) || 12;
+      const matches = q ? hm.searchHubspotMirror(q, { limit, redactPii: !!(req && req.hudRemote) }) : [];
+      json(200, { ok: true, ...summary, matches });
     }))
 
     // ---- Catalog, certs, prices
@@ -759,7 +790,7 @@ module.exports = function register(router) {
       try {
         const manDir = path.join(repoDir, 'backups', 'manual');
         if (fs.existsSync(manDir)) {
-          const dirs = fs.readdirSync(manDir).filter(d => !d.startsWith('.')).sort().reverse();
+          const dirs = fs.readdirSync(manDir).filter(d => /^\d{4}-\d{2}-\d{2}/.test(d)).sort().reverse();   // yalniz tarihli yedek klasorleri (pre-component-updates-files gibi adlar son yedek sayilmaz)
           if (dirs.length) lastBackup = dirs[0];
         }
       } catch (_) {}

@@ -1481,7 +1481,7 @@ function createStore(db = defaultDb) {
       target_markets: ['DE', 'GB', 'US', 'SA', 'AE'],
       source: 'demo-seed',
     });
-    return updateCompanyProfile(co.id, {
+    const prof = updateCompanyProfile(co.id, {
       owner_name: 'Sales Manager',
       report_author: 'Sales Manager · Export Department',
       export_terms: 'EXW Factory',
@@ -1508,6 +1508,23 @@ function createStore(db = defaultDb) {
         },
       ],
     });
+    // 2026-12-12 canli deneme: demo yalniz firma profili yaratiyordu; pano "0 firsat, 0 aktivite" gosteriyor, ilk izlenim bos kaliyordu.
+    // Kurgusal ornek hesap/kisi/anlasma/aktivite (example.com adresleri, gercek kisi yok); hata verirse tohum yine de basarili sayilir.
+    try {
+      const demo = [
+        { a: { name: 'Nordbau GmbH', country: 'DE', city: 'Hamburg' }, c: { name: 'Anna Keller', email: 'anna.keller@example.com' }, d: { title: 'Facade fittings — Hamburg project', stage: 'quote_sent', amount: 18500 }, acts: [['invite', 'linkedin'], ['accept', 'linkedin'], ['catalog_sent', 'email'], ['quote_sent', 'email']] },
+        { a: { name: 'Gulf Interiors LLC', country: 'AE', city: 'Dubai' }, c: { name: 'Omar Haddad', email: 'omar.haddad@example.com' }, d: { title: 'Hotel fit-out — Dubai Marina', stage: 'negotiation', amount: 42000 }, acts: [['invite', 'linkedin'], ['reply', 'email'], ['call', 'phone'], ['meeting', 'meeting']] },
+        { a: { name: 'Thames Build Supply', country: 'GB', city: 'London' }, c: { name: 'Priya Shah', email: 'priya.shah@example.com' }, d: { title: 'Trade account — starter order', stage: 'qualified', amount: 9800 }, acts: [['invite', 'linkedin'], ['reply', 'linkedin']] },
+        { a: { name: 'Al-Noor Trading', country: 'SA', city: 'Riyadh' }, c: { name: 'Khalid Nasser', email: 'khalid.nasser@example.com' }, d: null, acts: [['invite', 'linkedin']] },
+      ];
+      for (const x of demo) {
+        const acc = upsertAccount(co.id, { ...x.a, source: 'demo-seed' });
+        const ct = upsertContact(co.id, { ...x.c, account_id: acc.id, source: 'demo-seed' });
+        const deal = x.d ? upsertDeal(co.id, { ...x.d, account_id: acc.id, primary_contact_id: ct.id, currency: 'USD' }) : null;
+        for (const [kind, channel] of x.acts) logActivity(co.id, { kind, channel, contact_id: ct.id, account_id: acc.id, deal_id: deal ? deal.id : undefined, text: 'Demo: ' + kind, source: 'demo-seed', autoTransition: false });
+      }
+    } catch (e) { /* ornek veri istege bagli */ }
+    return prof;
   }
 
   return {
