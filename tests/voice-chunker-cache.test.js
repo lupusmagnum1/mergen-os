@@ -21,9 +21,9 @@ test('varsayilanlar testle sabit; gecersiz girdi fail-closed', () => {
 });
 
 test('Turkce: kisaltma, ondalik ve saat bolunmez; cumle sonu oncelikli', () => {
-  const t = "Merhaba Yasin. Bugün hava çok güzel, değil mi? Dr. Ayşe Hanım saat 14.30'da gelecek. Toplam 3.14 puan aldık vb. şeyler oldu. Bitti!";
+  const t = "Merhaba Deniz. Bugün hava çok güzel, değil mi? Dr. Ayşe Hanım saat 14.30'da gelecek. Toplam 3.14 puan aldık vb. şeyler oldu. Bitti!";
   const r = K.planChunks(t, { locale: 'tr-TR', maxLen: 60 }); invariants(t, r, 60);
-  assert.deepEqual(texts(r), ['Merhaba Yasin. Bugün hava çok güzel, değil mi?', "Dr. Ayşe Hanım saat 14.30'da gelecek.", 'Toplam 3.14 puan aldık vb. şeyler oldu. Bitti!']);
+  assert.deepEqual(texts(r), ['Merhaba Deniz. Bugün hava çok güzel, değil mi?', "Dr. Ayşe Hanım saat 14.30'da gelecek.", 'Toplam 3.14 puan aldık vb. şeyler oldu. Bitti!']);
   assert.ok(r.chunks.every(c => c.boundary === 'sentence')); assert.deepEqual(r.warnings, []);
   const n = 'Liste: 1. madde burada. 2. madde orada. Yıl 2025. Sonraki cümle.'; const rn = K.planChunks(n, { locale: 'tr', maxLen: 30 }); invariants(n, rn, 30);
   assert.ok(texts(rn).some(x => x.includes('1. madde')), 'sira numarasi ayrilmaz'); assert.ok(!texts(rn).some(x => /^madde/.test(x)));

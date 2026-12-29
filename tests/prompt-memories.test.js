@@ -32,7 +32,7 @@ test('kurulum tekrarlari tekillenir, dil kurali varsayilana cevrilir ve karakter
     'Oncelikli hedefleri: eski hedef listesi.',
     'Varsayilan konusma dili Turkce; kullanici baska dilde yazar ya da konusursa o dilde yanit ver.',
     'Kullaniciyla Turkce konus.',
-    'Kullanicinin adi: Yasin.',
+    'Kullanicinin adi: Deniz.',
     'A'.repeat(300), 'B'.repeat(300), 'C'.repeat(300), 'D'.repeat(300),
   ], 12, 850);
   assert.equal(out.filter(x => x.startsWith('Oncelikli hedefleri:')).length, 1);

@@ -475,7 +475,7 @@ test('validateAudiogram: validates local audio paths and metadata', () => {
   assert.deepEqual(validateAudiogram({
     type: 'audiogram',
     audio: 'workspace/audio/speech.mp3',
-    speaker: 'Yasin',
+    speaker: 'Deniz',
     title: 'Bölüm 1',
     cover: 'workspace/images/cover.jpg'
   }), { valid: true });

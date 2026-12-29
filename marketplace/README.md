@@ -1,6 +1,6 @@
 # Mergen resmi kataloğu
 
-Bu klasör Mergen Mağazası'nın resmi kataloğudur (`docs/MARKETPLACE-PLAN.md`, M1). Mergen bu klasörü GitHub'dan
+Bu klasör Mergen Mağazası'nın resmi kataloğudur (M1). Mergen bu klasörü GitHub'dan
 `https://raw.githubusercontent.com/<sahip>/<depo>/<dal>/marketplace` adresinden okur.
 
 - `mergen-marketplace.json`: paket listesi (`mergen-marketplace/1`) ve `revoked` (geri çağrılanlar).

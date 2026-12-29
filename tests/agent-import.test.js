@@ -22,7 +22,7 @@ put('.claude/projects/p1/session.jsonl', '{"x":1}');
 put('.claude/projects/p1/memory/oauth-notes.md', '- should never be read because the name looks like a credential file\n');
 put('.codex/AGENTS.md', '* Always write commit messages in English.\n');
 put('.codex/auth.json', '{"OPENAI_API_KEY":"nope"}');
-put('.openclaw/workspace/USER.md', '- Name: Yasin\n- Timezone: Europe/Istanbul\n');
+put('.openclaw/workspace/USER.md', '- Name: Deniz\n- Timezone: Europe/Istanbul\n');
 put('.openclaw/workspace/memory/2026-11-01.md', '- Decided to publish two videos per week.\n- If needed, explain how bash scripts work to the user.\n');
 put('.hermes/memories/MEMORY.md', 'Prefers dark theme in every app.\n§\nCoffee without sugar, always.\n');
 const SKILL = (n, d) => `---\nname: ${n}\ndescription: ${d}\n---\n\nUse web_search to find recent sources, then write a short summary for the user with links.\n`;

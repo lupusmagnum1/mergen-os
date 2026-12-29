@@ -17,7 +17,7 @@ test('ozellikler: selamlama/kapanis kalibi, siz hitabi, uzunluk; alinti ve imza 
   const p = SP.features(sent);
   assert.equal(p.greeting, 'merhaba'); assert.equal(p.closing, 'iyi çalışmalar'); assert.equal(p.address, 'siz');
   assert.equal(p.exclamation, 0, 'alintidaki unlemler sayilmaz'); assert.equal(p.emoji, 0); assert.ok(p.words > 3 && p.words < 40);
-  assert.ok(!JSON.stringify(p).match(/Ahmet|Ayşe|Yasin|Dosya/), 'ozette ad ya da metin yok');
+  assert.ok(!JSON.stringify(p).match(/Ahmet|Ayşe|Deniz|Dosya/), 'ozette ad ya da metin yok');
   assert.match(SP.hint(p), /selamlama "merhaba"; kapanış "iyi çalışmalar"; hitap siz; uzunluk kısa/);
   assert.equal(SP.features(sent.slice(0, 2)), null, 'en az 3 e-posta');
   assert.equal(SP.ownText('Selam\n> alinti\nmetin'), 'Selam\nmetin');

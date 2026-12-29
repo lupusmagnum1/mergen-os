@@ -44,8 +44,8 @@ const CASES = [
   { lang: 'tr', say: 'tekrar', expect: 'time', want: { control: 'repeat' } },
   { lang: 'en', say: 'go back', expect: 'time', want: { control: 'back' } },
   // Bilgi: serbest konusmadan ad (yedek yol; 2026-11-06'da tr/en/ar dustu)
-  { lang: 'tr', say: 'Adım Yasin', expect: 'name', want: 'Yasin', soft: true },
-  { lang: 'en', say: 'My name is Yasin', expect: 'name', want: 'Yasin', soft: true },
+  { lang: 'tr', say: 'Adım Deniz', expect: 'name', want: 'Deniz', soft: true },
+  { lang: 'en', say: 'My name is Deniz', expect: 'name', want: 'Deniz', soft: true },
   { lang: 'ar', say: 'اسمي ياسين', expect: 'name', want: 'ياسين', soft: true },
   { lang: 'ja', say: '私の名前はヤシンです', expect: 'name', want: 'ヤシン', soft: true },
   { lang: 'ru', say: 'Меня зовут Ясин', expect: 'name', want: 'Ясин', soft: true },
