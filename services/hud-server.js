@@ -114,7 +114,7 @@ class HUDServer {
     return true;
   }
 
-  json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
+  json(res, code, obj) { if (res.headersSent) return res.end(); res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
   // Uzak oturumdan onay kapisi (2026-11-01): uzun komut yalniz bilgisayarda; parmak izi kayitliysa bu onaya bagli imza sart. null = gec.
   remoteApproveGate(id, b = {}) {
     const row = db.prepare('SELECT tool, args, reason FROM approvals WHERE id=?').get(id); if (!row) return null;
