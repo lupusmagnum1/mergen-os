@@ -7,7 +7,7 @@ const V = require('../services/onboarding-voice');
 // [dil, evet, hayir, ad sozu, beklenen ad, saat sozu, beklenen saat]
 const CASES = [
   ['en', 'Yes, that is right', 'No', 'My name is John', 'John', 'nine pm', '21:00'],
-  ['tr', 'Evet doğru', 'Hayır', "Benim adım Yasin'dir", 'Yasin', 'akşam dokuzda', '21:00'],
+  ['tr', 'Evet doğru', 'Hayır', "Benim adım Deniz'dir", 'Deniz', 'akşam dokuzda', '21:00'],
   ['es', 'Sí, correcto', 'No', 'Me llamo Ana', 'Ana', 'a las nueve de la noche', '21:00'],
   ['fr', 'Oui', 'Non merci', "Je m'appelle Marie", 'Marie', '21h00', '21:00'],
   ['de', 'Ja, genau', 'Nein', 'Ich heiße Jürgen', 'Jürgen', 'halb zehn', '09:30'],

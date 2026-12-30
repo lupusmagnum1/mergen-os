@@ -355,12 +355,8 @@ body.island-mode #dropMsg .drop-compact{display:inline-flex;align-items:center;g
       if (hideTimer) clearTimeout(hideTimer);
       hideTimer = setTimeout(function () { box.hidden = true; fit(); }, w.expanded ? 22000 : 14000);
     }
-    setInterval(function () {
-      fetch('http://127.0.0.1:3000/api/business/meeting/status')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (d && d.isRecording && d.latestWhisper) showWhisper(d.latestWhisper); })
-        .catch(function () {});
-    }, 1800);
+    // Veri companion.py'den gelir (ag yok, kapi sabitlenmez): NX.whisper(w)
+    if (window.NX) window.NX.whisper = showWhisper;
   })();
   // Onizleme (notch_web.py --st): ornek veriyle cizilir
   if (Q.get('st')) {

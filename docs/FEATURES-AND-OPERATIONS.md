@@ -139,7 +139,7 @@ Zamanlanmış bir workflow kendi içinden yeni workflow oluşturamaz. Aynı adla
 ## 6. Tailscale Serve ve Funnel farkı
 
 - **Serve (tailnet only):** HUD yalnızca sizin Tailscale ağınızdaki cihazlara açılır. Mergen bu yolu destekler. Uzak istekler oturum, CSRF ve istek limitiyle korunur.
-- **Funnel:** Bir hizmeti **herkese açık internete** yayınlar. Mergen'de **yasaktır**. Bu turda açık bulunan Funnel kapatıldı (443 → 127.0.0.1:8766). Önceki yapılandırma, Git dışındaki `E:\MERGEN\_ops-state\` klasöründe saklanır. `/remote` sayfası Funnel açık görünürse kırmızı uyarı verir.
+- **Funnel:** Bir hizmeti **herkese açık internete** yayınlar. Mergen'de **yasaktır**. Bu turda açık bulunan Funnel kapatıldı (443 → 127.0.0.1:8766). Önceki yapılandırma, Git dışındaki `C:\Videolar\_ops-state\` klasöründe saklanır. `/remote` sayfası Funnel açık görünürse kırmızı uyarı verir.
 - HUD her zaman `127.0.0.1` üzerinde dinler. Dış arayüze bağlanmak için `HUD_HOST` + en az 24 karakterlik `HUD_TOKEN` gerekir; token yoksa HUD `127.0.0.1`'e geri düşer.
 
 ---

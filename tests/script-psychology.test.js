@@ -297,8 +297,8 @@ test('Studio.storyboard with custom assets populates all virality fields correct
   const studio = new Studio({ eventBus: mockBus(), llm: createMockLLM() });
   const sb = await studio.storyboard({
     channel: 'custom',
-    topic: 'Alfamax Showcase',
-    script: 'Alfamax is revolutionary.\nLook at this speed.\nSave this for your next build.\nShare this with your team.'
+    topic: 'Acme Showcase',
+    script: 'Acme is revolutionary.\nLook at this speed.\nSave this for your next build.\nShare this with your team.'
   });
 
   assert.equal(sb.save_for_later_anchor, true);

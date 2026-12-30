@@ -103,7 +103,7 @@ function serve(req, res, rel, root) {
   const m = /^bytes=(\d*)-(\d*)$/.exec(String((req.headers && req.headers.range) || ''));
   if (m && (m[1] || m[2]) && f.bytes > 0) { let start = m[1] ? parseInt(m[1], 10) : Math.max(0, f.bytes - parseInt(m[2], 10)), end = m[1] && m[2] ? parseInt(m[2], 10) : f.bytes - 1; end = Math.min(end, f.bytes - 1);
     if (!(start <= end)) { res.writeHead(416, { 'Content-Range': 'bytes */' + f.bytes }); res.end(); return false; }
-    res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${f.bytes}`, 'Content-Length': end - start + 1 }); fs.createReadStream(f.abs, { start, end }).pipe(res); return true; }
-  res.writeHead(200, { ...head, 'Content-Length': f.bytes }); fs.createReadStream(f.abs).pipe(res); return true;
+    res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${f.bytes}`, 'Content-Length': end - start + 1 }); require('./core/safe-stream').pipe(fs.createReadStream(f.abs, { start, end }), res); return true; }
+  res.writeHead(200, { ...head, 'Content-Length': f.bytes }); require('./core/safe-stream').pipe(fs.createReadStream(f.abs), res); return true;
 }
 module.exports = { VERSION, ROOTS, TYPES, LIMITS, resolve, list, serve, workspace, mp4Complete };

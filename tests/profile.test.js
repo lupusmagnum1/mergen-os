@@ -12,7 +12,7 @@ const mem = () => { let p = {}; const m = { memories: {}, cityV: null }; return 
 test('gorusme: her seferinde tek soru; yanit kaydedilir, siradaki soru doner; bitince tamamlandi', () => {
   const s = mem(); P.useStore(s); try {
     const n = P.next(); assert.deepEqual([n.done, n.field, n.answered, n.total], [false, 'name', 0, P.FIELDS.length]); assert.match(n.note, /one question/);
-    const r = P.set('name', '  Yasin  '); assert.deepEqual([r.saved, r.value, r.field], ['name', 'Yasin', 'address']); assert.deepEqual(r.choices, ['sen', 'siz']);
+    const r = P.set('name', '  Deniz  '); assert.deepEqual([r.saved, r.value, r.field], ['name', 'Deniz', 'address']); assert.deepEqual(r.choices, ['sen', 'siz']);
     assert.equal(P.set('address', 'Sen diye konus').value, 'sen'); assert.equal(P.set('city', 'Denizli').field, 'role'); assert.equal(s.m.cityV, 'Denizli', 'sehir gunluk ozetin kullandigi kayda da yazilir');
     assert.equal(s.m.memories['profile:city'], 'Kullanici Denizli sehrinde yasiyor.'); P.set('city', 'İzmir'); assert.equal(s.m.memories['profile:city'], 'Kullanici İzmir sehrinde yasiyor.', 'duzeltme eski satirin yerine gecer');
     assert.equal(P.set('hoursStart', '9').value, '09:00'); assert.equal(P.set('hoursEnd', '19.30').value, '19:30'); assert.match(s.m.memories['profile:hoursEnd'], /09:00-19:30/); assert.equal(P.set('style', 'detayli olsun').value, 'ayrintili');

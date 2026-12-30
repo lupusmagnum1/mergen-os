@@ -13,10 +13,10 @@ test('Toplantı Eşlikçisi: oturum başlatma, konuşma besleme ve durum takibi'
   assert.equal(MC.status().isRecording, true);
 
   // 2. Normal konuşma besleme
-  const feed1 = MC.feedTranscript('Herkese merhaba, bugünkü gündemimize başlayalım.', 'Yasin');
+  const feed1 = MC.feedTranscript('Herkese merhaba, bugünkü gündemimize başlayalım.', 'Deniz');
   assert.equal(feed1.ok, true);
   assert.ok(feed1.transcript);
-  assert.equal(feed1.transcript.speaker, 'Yasin');
+  assert.equal(feed1.transcript.speaker, 'Deniz');
   assert.equal(feed1.newActions.length, 0);
 
   // 3. Aksiyon maddesi (To-Do) içeren konuşma

@@ -171,7 +171,7 @@ test('challenger: calc-quick handles tool crash, parse failure and math errors',
 // -------------------------------------------------------------
 // 5. sidecars/ui_act.py: Direct Process CLI Edge Cases
 // -------------------------------------------------------------
-test('challenger: sidecars/ui_act.py CLI handles non-existent hwnd and malformed args without process crash', async () => {
+test('challenger: sidecars/ui_act.py CLI handles non-existent hwnd and malformed args without process crash', { skip: !require('node:fs').existsSync(PYTHON) && 'Python ses ortami kurulu degil' }, async () => {
   const runPy = payload =>
     new Promise(resolve => {
       execFile(PYTHON, [UI_ACT_PY, payload], { windowsHide: true, timeout: 5000 }, (err, stdout, stderr) => {

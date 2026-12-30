@@ -11,7 +11,7 @@ const PROMPTS = {
   morning: 'Sabah brifingi hazirla: system_status, BTCUSDT fiyati, son 7 gunun kasa ozeti, bekleyen onaylar ve bugunku workflowlar. En fazla 8 satir.',
   crm: 'CRM takibi: crm_list due=true ile bugun/yarin takip edilecek kisileri getir. Varsa her biri icin kisa bir takip mesaji TASLAGI yaz (gonderme).',
   sweep: 'Yorum turu: engage_sweep cagir ve sonucu tek satirda ozetle. Bagli kanal yoksa sessizce bitir.',
-  trade: "Kara'dan paper trading durumunu (P&L, mevcut pozisyonlar, bakiye) al ve Yasin'e raporla."
+  trade: "Kara'dan paper trading durumunu (P&L, mevcut pozisyonlar, bakiye) al ve Deniz'e raporla."
 };
 
 function deps(results, risks = {}) {

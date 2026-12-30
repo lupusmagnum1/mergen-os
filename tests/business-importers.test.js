@@ -1,4 +1,4 @@
-// Business modulu P2 profil ve ice aktarici testleri (sahte klasor agaci, sahte veri; gercek Alfamax verisi yok)
+// Business modulu P2 profil ve ice aktarici testleri (sahte klasor agaci, sahte veri; gercek isletme verisi yok)
 'use strict';
 require('./helpers/env');
 const test = require('node:test');

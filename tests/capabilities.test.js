@@ -92,6 +92,6 @@ test('packNames: onekli gruplama sirayi ve tum adlari korur (talimat kisaltma 20
 });
 
 test('kisisel ad koda yazilmaz; profildeki ad okunur (yorum satirina dusmemis)', () => {
-  const a = fs.readFileSync(path.join(__dirname, '..', 'services/core/agent.js'), 'utf8'); assert.ok(!/'Yasin'/.test(a));
+  const a = fs.readFileSync(path.join(__dirname, '..', 'services/core/agent.js'), 'utf8'); assert.ok(!/'Deniz'/.test(a));
   const line = a.split('\n').find(l => l.includes('let who = ')); assert.match(line, /^\s*let who = process\.env\.MERGEN_OWNER \|\| 'kullanici';[^\n]*\*\/ try \{ const pr = require\('\.\.\/onboarding'\)\.profile\(\); if \(pr\.name\) who = pr\.name; \}/); assert.ok(!line.includes('//'));
 });

@@ -14,9 +14,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 SetLogLevel(-1)
 import sys
 if os.environ.get("MERGEN_WAKE_LOG") or sys.executable.lower().endswith("pythonw.exe"):
-    sys.stdout = sys.stderr = open(os.environ.get("MERGEN_WAKE_LOG", os.path.join(os.environ.get("MERGEN_HOME", r"E:\MERGEN"), "skills", "wake", "wake.log")), "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = open(os.environ.get("MERGEN_WAKE_LOG", os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "wake", "wake.log")), "a", encoding="utf-8", buffering=1)
 DEVICE = os.environ.get("MERGEN_WAKE_DEVICE", "Mikrofon Dizisi")  # dahili mikrofon; BT kulakligi hands-free moduna sokmaz
-MODEL = os.environ.get("MERGEN_WAKE_MODEL", os.path.join(os.environ.get("MERGEN_HOME", r"E:\MERGEN"), "skills", "wake", "model"))
+MODEL = os.environ.get("MERGEN_WAKE_MODEL", os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "wake", "model"))
 URL = os.environ.get("MERGEN_URL", "http://127.0.0.1:3000")
 RATE = 16000
 # Kucuk Turkce model "mergen" kelimesini bilmiyor; "Hey Mergen" tutarli olarak "hey m ergen" cozuluyor.
@@ -174,7 +174,7 @@ def is_wake(text):
 # ---- Ikinci uyandirma motoru: sherpa-onnx anahtar sozcuk tespiti (Apache-2.0, tamamen yerel). "Hey Mergen" dogrudan tanimlidir.
 # MERGEN_WAKE_ENGINE = both (varsayilan; Vosk VEYA KWS yakalarsa uyanir) | vosk | kws. Paket veya model yoksa sessizce yalniz Vosk calisir.
 ENGINE = os.environ.get("MERGEN_WAKE_ENGINE", "both").lower()
-KWS_DIR = os.environ.get("MERGEN_WAKE_KWS", os.path.join(os.environ.get("MERGEN_HOME", r"E:\MERGEN"), "skills", "wake", "kws"))
+KWS_DIR = os.environ.get("MERGEN_WAKE_KWS", os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "wake", "kws"))
 KWS_MODEL = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
 KWS_KEYWORDS = ["\u2581HE Y \u2581ME R G EN @HEY_MERGEN", "\u2581HE Y \u2581MA R G EN @HEY_MERGEN", "\u2581HE Y \u2581ME R GE N @HEY_MERGEN"]
 KWS_THRESHOLD = float(os.environ.get("MERGEN_WAKE_KWS_THRESHOLD", "0.15"))

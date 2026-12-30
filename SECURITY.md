@@ -22,7 +22,7 @@ reproduction steps and impact.
 Mergen yerel-önceliklidir ve fail-closed çalışır: belirsiz araç, uç nokta veya
 hedef engellenir. Gizli değerler günlüğe, belgeye veya buluta gitmez; dış
 içerik karantinaya girer; yan etkili her eylem onaydan geçer. Tailscale Funnel
-hiçbir koşulda açılmaz. Ayrıntı: `docs/TAM-YETKI-PLANI.md`.
+hiçbir koşulda açılmaz. Ayrıntı: `docs/SECURITY-MODEL.md`.
 
 ## Depoya girmeyenler
 `.env`, `data/`, `vault/`, `logs/`, `backups/`, imza anahtarları (`*.jks`,

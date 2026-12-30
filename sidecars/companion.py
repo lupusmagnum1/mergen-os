@@ -2136,6 +2136,14 @@ def main():
                         post(lambda: (n_m_title.configure(text=t_lbl[:36]), n_m_play.label("⏸" if m.get("playing") else "▶")))
                 except Exception: pass
             threading.Thread(target=poll_media, daemon=True).start()
+            def poll_whisper():   # canli toplanti fisiltisi: HUD durumunu yardimci okur, HTML cente yalniz cizer
+                try:
+                    d = http("/api/business/meeting/status", timeout=4)
+                    w = d.get("latestWhisper") if d and d.get("isRecording") else None
+                    if w and w.get("id") and w["id"] != st.get("whisper_id") and web["on"]:
+                        st["whisper_id"] = w["id"]; web_send({"op": "whisper", "w": w})
+                except Exception: pass
+            threading.Thread(target=poll_whisper, daemon=True).start()
         root.after(40, pump)
     root.after(40, pump)
     if PREVIEW:   # gelistirme onizlemesi: ana ekranin ust ortasinda centik; gorunum: idle | grid | grid2 | note | remind | todo | approval | session | typed | reply

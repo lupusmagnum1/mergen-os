@@ -34,7 +34,7 @@ test('G5-2: hud-biz-charts.js funnel, hbar ve sparkline SVG + erisilebilir metin
   assert.doesNotMatch(sHtml, /NaN|undefined|#[0-9a-f]{3,8}/i);
 });
 
-test('G5-9: business.html 11 sekme, 12 dil i18n kapsami (0 eksik) ve tema belirteci kurallarina uyar', () => {
+test('G5-9: business.html 12 sekme, 12 dil i18n kapsami (0 eksik) ve tema belirteci kurallarina uyar', () => {
   const cov = require('../scripts/i18n-coverage').pageReport('business.html');
   assert.equal(cov.loadsI18n, true);
   for (const [lang, missCount] of Object.entries(cov.missing)) {
@@ -45,7 +45,7 @@ test('G5-9: business.html 11 sekme, 12 dil i18n kapsami (0 eksik) ve tema belirt
   assert.equal(tok.darkEquivalent, true);
 });
 
-test('G5-2..G5-9: Playwright tarayici dumani (11 sekme, konsol hatasi 0, takip Yapildi, hesap/aktivite/asama/taslak, Arapca RTL, koyu ve acik tema)', async () => {
+test('G5-2..G5-9: Playwright tarayici dumani (12 sekme, konsol hatasi 0, takip Yapildi, hesap/aktivite/asama/taslak, Arapca RTL, koyu ve acik tema)', async () => {
   const { chromium } = require('playwright');
   const co = store.upsertCompany({ slug: 'smoke-co', name: 'Smoke Export Corp', hq_country: 'TR' });
   const acc = store.upsertAccount(co.id, { name: 'Crescent Smoke Buyer', country: 'AE', kind: 'distributor', segment: 'hospital', priority: 1, linkedin_url: 'https://linkedin.com/company/crescent-smoke' });
@@ -99,13 +99,13 @@ test('G5-2..G5-9: Playwright tarayici dumani (11 sekme, konsol hatasi 0, takip Y
 
     await page.goto(`${baseUrl}/business?company=smoke-co`, { waitUntil: 'networkidle' });
 
-    // 1. 11 sekmenin tamami acilir ve ikili Pipeline KPI gorunur
+    // 1. 12 sekmenin tamami acilir ve ikili Pipeline KPI gorunur
     const tabs = page.locator('#tabs [role="tab"]');
-    assert.equal(await tabs.count(), 11);
+    assert.equal(await tabs.count(), 12);
     assert.match(await page.locator('#view').innerText(), /Weighted.*Total|Ağırlıklı.*Toplam/s);
     assert.match(await page.locator('#tabFollowups').getAttribute('title'), /today \+ overdue|bugün \+ geciken/i);
 
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 12; i++) {
       await tabs.nth(i).click();
     }
 

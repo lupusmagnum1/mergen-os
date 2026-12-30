@@ -15,7 +15,7 @@ node scripts/migrate-export.js --dry-run
 The dry run lists what would be copied and what is left out; nothing is written. Then:
 
 ```bash
-node scripts/migrate-export.js --out E:\mergen-move
+node scripts/migrate-export.js --out C:\mergen-move
 ```
 
 Options:
@@ -50,7 +50,7 @@ Keep the passphrase separate from the package (not in the same folder, not in th
 **With the installer (recommended).** Copy the Mergen OS folder and the package folder, then:
 
 ```bash
-powershell -ExecutionPolicy Bypass -File install.ps1 -Import E:\mergen-move
+powershell -ExecutionPolicy Bypass -File install.ps1 -Import C:\mergen-move
 ```
 
 The installer sets up Node.js and the dependencies, restores the package, then starts Mergen OS.
@@ -58,11 +58,11 @@ The installer sets up Node.js and the dependencies, restores the package, then s
 **By hand,** when Mergen OS is already installed and **closed**:
 
 ```bash
-node scripts/migrate-import.js --pack E:\mergen-move --dry-run
+node scripts/migrate-import.js --pack C:\mergen-move --dry-run
 ```
 
 ```bash
-node scripts/migrate-import.js --pack E:\mergen-move
+node scripts/migrate-import.js --pack C:\mergen-move
 ```
 
 | Option | What it does |

@@ -111,9 +111,6 @@ class MergenLauncher {
             } catch {}
 
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            if (!File.Exists(Path.Combine(baseDir, "app.js"))) {
-                baseDir = @"E:\MERGEN\mergen-os";
-            }
 
             string url = "http://127.0.0.1:3000";
             if (args.Length > 0 && !string.IsNullOrEmpty(args[0]) && args[0].StartsWith("http")) {

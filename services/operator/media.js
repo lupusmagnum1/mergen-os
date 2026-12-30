@@ -6,6 +6,7 @@
 // Pencereyi one alan klavye yolu (sidecars/focus_keys.py) yalniz kullanici acikca sarma ya da calma istediginde calisir.
 const path = require('path');
 const fs = require('fs');
+const { pipeline } = require('stream');
 const { execFile } = require('child_process');
 const REPO = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(REPO, 'sidecars', 'media_ctl.py');
@@ -181,8 +182,8 @@ function findLocal(query, explicitPath) {
     require('../core/paths').userFolder('Downloads'),
     require('../core/paths').userFolder('Desktop'),
     path.join(REPO, 'data', 'outputs'),
-    'E:\\MERGEN\\mergen-os\\data\\outputs',
-    'E:\\'
+    // Ek arama klasorleri (; ile ayrilmis): ornegin film arsivi suruculeri. Gelistirici makinesine ozel yol koda yazilmaz.
+    ...String(process.env.MERGEN_MEDIA_DIRS || '').split(';').map(x => x.trim()).filter(Boolean)
   ];
   const stopWords = new Set(['filmi', 'film', 'filmini', 'şarkısı', 'şarkı', 'şarkısını', 'videosu', 'video', 'videoyu', 'aç', 'çal', 'oynat', 'izle', 'dinle', 'bir', 'bu', 'şu']);
   const words = target.replace(/[^a-z0-9ğüşöçıİ\s]/gi, ' ').split(/\s+/).filter(w => w.length >= 2 && !stopWords.has(w));
@@ -219,30 +220,40 @@ function stream(req, res, targetPath) {
   const mime = MIME_TYPES[ext];
   if (!mime) { res.writeHead(400, { 'Content-Type': 'text/plain' }); return res.end('Unsupported media format'); }
   if (!fs.existsSync(full)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('File not found'); }
-  const stat = fs.statSync(full);
-  const fileSize = stat.size;
+  let fileSize;
+  try { const stat = fs.statSync(full); if (!stat.isFile()) throw new Error('not a file'); fileSize = stat.size; }
+  catch (_) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('File not found'); }
   const range = req.headers.range;
+  // Akis hatasi (dosya kilitlendi/silindi) ya da istemci kopmasi sureci dusurmez, dosya tanimlayicisi sizmaz.
+  const send = (opts) => {
+    const file = fs.createReadStream(full, opts);
+    pipeline(file, res, () => { /* hata/kopma: pipeline iki ucu da kapatir */ });
+  };
 
   if (range) {
-    const parts = range.replace(/bytes=/, '').split('-');
-    const start = parseInt(parts[0], 10);
-    const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-    const chunksize = (end - start) + 1;
-    const file = fs.createReadStream(full, { start, end });
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+    let start = NaN, end = NaN;
+    if (m && (m[1] !== '' || m[2] !== '')) {
+      if (m[1] === '') { const n = parseInt(m[2], 10); start = Math.max(0, fileSize - n); end = fileSize - 1; }   // son n bayt (bytes=-500)
+      else { start = parseInt(m[1], 10); end = m[2] === '' ? fileSize - 1 : Math.min(parseInt(m[2], 10), fileSize - 1); }
+    }
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= fileSize) {
+      res.writeHead(416, { 'Content-Range': `bytes */${fileSize}`, 'Content-Type': 'text/plain' }); return res.end('Range Not Satisfiable');
+    }
     res.writeHead(206, {
       'Content-Range': `bytes ${start}-${end}/${fileSize}`,
       'Accept-Ranges': 'bytes',
-      'Content-Length': chunksize,
+      'Content-Length': end - start + 1,
       'Content-Type': mime,
     });
-    file.pipe(res);
+    send({ start, end });
   } else {
     res.writeHead(200, {
       'Content-Length': fileSize,
       'Content-Type': mime,
       'Accept-Ranges': 'bytes'
     });
-    fs.createReadStream(full).pipe(res);
+    send();
   }
 }
 
