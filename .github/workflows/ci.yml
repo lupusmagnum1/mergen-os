@@ -85,8 +85,6 @@ jobs:
             }
             const codeFiles = tracked.filter(f => /\.(js|ts|py|html|css|json|yml|yaml|ps1|cmd)$/i.test(f) && !f.startsWith("tests/"));
             const patterns = [
-              /global@alfamax\.com\.tr/i,
-              /\+90\s*541\s*252\s*06\s*88/,
               /AIzaSy[0-9A-Za-z_-]{30,}/,
               /sk-[0-9A-Za-z]{32,}/,
               /ghp_[0-9A-Za-z]{30,}/

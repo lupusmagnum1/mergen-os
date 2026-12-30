@@ -10,7 +10,7 @@ import hashlib, io, json, os, re, sys, threading, time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KDIR = os.environ.get("KOKORO_DIR", os.path.join(os.environ.get("MERGEN_HOME", r"E:\MERGEN"), "skills", "studio", "kokoro"))
+KDIR = os.environ.get("KOKORO_DIR", os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "studio", "kokoro"))
 MANIFEST = os.environ.get("KOKORO_MANIFEST", os.path.join(HERE, "..", "config", "kokoro-manifest.json"))
 SPEED = float(os.environ.get("MERGEN_VOICE_SPEED", "1.05"))
 SR = 24000

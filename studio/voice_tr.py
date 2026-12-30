@@ -14,7 +14,7 @@ Bu betik Kokoro ses politikasina BAGLI DEGILDIR ve onu degistirmez; ayri, acik c
 """
 import json, os, re, sys, time
 
-ST_DIR = os.environ.get("MERGEN_SUPERTONIC_DIR", r"E:\MERGEN\skills\studio\supertonic")
+ST_DIR = os.environ.get("MERGEN_SUPERTONIC_DIR", os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "studio", "supertonic"))
 ST_VOICE = "M5"
 # Secilebilir sesler (kullanici karari 2026-10-17: kurulumda paketteki seslerden biri secilir; sohbet ve video ayni sesi kullanir).
 # Secim Node tarafinda (services/voice/voice-style.js) tutulur; buraya istek alani "voice" ya da MERGEN_VOICE_STYLE ile gelir.

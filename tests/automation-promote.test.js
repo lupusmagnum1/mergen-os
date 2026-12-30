@@ -16,7 +16,7 @@ test('aday -> sabit workflow: son kanittaki gercek argumanlar, onizleme ozeti, H
   shadow.setScopes(['tools'], { by: 'test' });
   const NOW = Date.parse('2026-10-25T12:00:00Z'); const at = d => new Date(NOW - d * 864e5 + 8 * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
   for (let d = 1; d <= 5; d++) db.prepare("INSERT INTO proofs(tool,args,result,ok,origin,shadow,ts) VALUES ('cost_status',?,'ok',1,'hud',0,?)").run(JSON.stringify({ scope: 'day' }), at(d));
-  E.scan({ now: NOW, by: 'test' }); const c = E.list({ status: 'new' }).find(x => x.pattern.startsWith('cost_status')); assert.ok(c, 'aday olustu');
+  E.scan({ now: NOW, by: 'test' }); const c = E.list({ status: 'new', now: NOW }).find(x => x.pattern.startsWith('cost_status')); assert.ok(c, 'aday olustu');
   const pv = P.preview(c.id); assert.equal(pv.route, 'flow'); assert.match(pv.steps[0], /cost_status \{"scope":"day"\}/);
   const asked = []; let decided = null;
   const deps = { killed: () => false, testMode: false, requestApproval: (tool, args) => { asked.push({ tool, args }); return { id: 77 }; },

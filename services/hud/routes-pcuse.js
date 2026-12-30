@@ -75,6 +75,6 @@ module.exports = function register(router) {
     .add('GET', '/api/pcuse/evidence', safe(({ res, url }) => {
       const f = P().evidenceFile(url.searchParams.get('f')); const ext = path.extname(f).toLowerCase();
       if (!['.png', '.jpg', '.jpeg'].includes(ext)) throw new Error('Yalnizca ekran goruntusu kanitlari gosterilir.');
-      res.writeHead(200, { 'Content-Type': ext === '.png' ? 'image/png' : 'image/jpeg', 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(res);
+      res.writeHead(200, { 'Content-Type': ext === '.png' ? 'image/png' : 'image/jpeg', 'Cache-Control': 'no-store' }); require('../core/safe-stream').pipe(fs.createReadStream(f), res);
     }), { local: true });
 };

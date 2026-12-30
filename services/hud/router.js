@@ -11,11 +11,16 @@ class HudRouter {
     return null;
   }
   async handle(req, res, url) {
-    const r = this.match(req.method, url.pathname); if (!r) return false;
-    if (r.local && req.hudRemote) { this.hud.json(res, 403, { error: 'Bu islem guvenlik geregi yalnizca bilgisayardaki HUD uzerinden yapilabilir.' }); return true; }
-    const m = typeof r.path === 'string' ? null : url.pathname.match(r.path);
-    await r.handler({ req, res, url, m, hud: this.hud, body: () => this.hud.body(req), json: (code, obj) => this.hud.json(res, code, obj) });
-    return true;
+    for (const r of this.routes) {
+      if (r.method !== req.method) continue;
+      if (!(typeof r.path === 'string' ? r.path === url.pathname : r.path.test(url.pathname))) continue;
+      if (r.local && req.hudRemote) { this.hud.json(res, 403, { error: 'Bu islem guvenlik geregi yalnizca bilgisayardaki HUD uzerinden yapilabilir.' }); return true; }
+      const m = typeof r.path === 'string' ? null : url.pathname.match(r.path);
+      const out = await r.handler({ req, res, url, m, hud: this.hud, body: () => this.hud.body(req), json: (code, obj) => this.hud.json(res, code, obj) });
+      if (out === false && !res.headersSent) continue;
+      return true;
+    }
+    return false;
   }
 }
 module.exports = HudRouter;

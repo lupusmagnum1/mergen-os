@@ -10,92 +10,92 @@ Kapsam: V0 Envanter & Eşleme Tablosu, 6 Yeni Video Türü Şemaları, Güvenlik
 Aşağıdaki 15 bileşen Mergen OS video üretim hattının mevcut altyapısını oluşturur. Requirement R1 uyarınca, yeni video türleri sıfırdan yazılmayıp doğrudan bu bileşenlerin üzerine genişletilmektedir.
 
 ### Bileşen 1: studio/studio.py
-- Konum: E:\MERGEN\mergen-os\studio\studio.py (2149 satır)
+- Konum: C:\mergen-os\studio\studio.py (2149 satır)
 - Sorumluluk: Dikey (9:16) video oluşturma, seslendirme, kelime zamanlı altyazı, geçişler, kart ve grafik çizimi, MP4 kodlama.
 - Mevcut Çiziciler: draw_card (title, stat, list, headline, diagram, logo, fng, hook), draw_chart (Binance klines), DemoBG (Playwright tarayıcı kaydı), ScreenBG (cihaz mock-up kaydırma), BrandBG (kanal renkli parçacıklar), chunk_words, calculate_spring_bounce.
 - Girdi: job.json (scenes, channel, voice, audio, music)
 - Çıktı: out.mp4, thumb.jpg, subtitles.srt, timeline.json, layout.json
 
 ### Bileşen 2: services/video/visual-planner.js
-- Konum: E:\MERGEN\mergen-os\services\video\visual-planner.js (155 satır)
+- Konum: C:\mergen-os\services\video\visual-planner.js (155 satır)
 - Sorumluluk: Storyboard için deterministik görsel kaynak karar motoru (auto kipi). Kart, stok ve üretilmiş görsel dengesi ve süre bütçesi hesabı.
 - Girdi: Storyboard JSON, caps ({ stock, image, video }), opts
 - Çıktı: Planlanmış storyboard (visuals='auto', estimated_image_minutes, visual_plan)
 
 ### Bileşen 3: services/video/generated-visuals.js
-- Konum: E:\MERGEN\mergen-os\services\video\generated-visuals.js (61 satır)
+- Konum: C:\mergen-os\services\video\generated-visuals.js (61 satır)
 - Sorumluluk: Görsel kiplerinin (auto, stock, generated, mixed) storyboard'a uygulanması ve dil modeli senaryo istemleri (PROMPT_NOTE).
 - Girdi: Storyboard JSON, mode
 - Çıktı: Dönüştürülmüş storyboard, summary
 
 ### Bileşen 4: services/longform-pipeline.js
-- Konum: E:\MERGEN\mergen-os\services\longform-pipeline.js (233 satır)
+- Konum: C:\mergen-os\services\longform-pipeline.js (233 satır)
 - Sorumluluk: Yatay YouTube video üretim hattı durum makinesi (research -> sources -> outline -> script -> approval -> render -> qc -> metadata -> done) ve provenance.json takibi.
 - Girdi: pipeline_jobs kaydı, kullanıcı URL'leri
 - Çıktı: content tablosu kaydı, onaylı render başlatma, provenance.json
 
 ### Bileşen 5: services/longform.js
-- Konum: E:\MERGEN\mergen-os\services\longform.js (337 satır)
+- Konum: C:\mergen-os\services\longform.js (337 satır)
 - Sorumluluk: Uzun video senaryo ve bölüm planlayıcısı; 16:9 yatay görsel türleri istem şablonu (VIS).
 - Girdi: Başlık, niş, süre, özel görsel/ses ekleri
 - Çıktı: Çok bölümlü storyboard JSON
 
 ### Bileşen 6: studio/longform.py
-- Konum: E:\MERGEN\mergen-os\studio\longform.py (601 satır)
+- Konum: C:\mergen-os\studio\longform.py (601 satır)
 - Sorumluluk: Düşük bellekli (<= 4GB RAM) 1920x1080 yatay YouTube video parçalı render motoru.
 - Girdi: job.json (chapters, scenes, channel, voice)
 - Çıktı: MP4 video, thumb.jpg, subtitles.srt, media_manifest.json
 
 ### Bileşen 7: services/video/studio-render.js
-- Konum: E:\MERGEN\mergen-os\services\video\studio-render.js (156 satır)
+- Konum: C:\mergen-os\services\video\studio-render.js (156 satır)
 - Sorumluluk: Studio ve uzun video yerel render yetkilendirmesi, günlük tavan, kill switch, gizli değer ve iddia kontrolü.
 - Girdi: contentId, yetki türü (approval | standing | hud)
 - Çıktı: Tek seferlik bilet üretimi, studio.enqueue çağrısı
 
 ### Bileşen 8: services/video/render-ticket.js (render-ticket.js)
-- Konum: E:\MERGEN\mergen-os\services\video\render-ticket.js (55 satır)
+- Konum: C:\mergen-os\services\video\render-ticket.js (55 satır)
 - Sorumluluk: (contentId, storyboardHash) çiftine bağlı tek kullanımlık, süreli, bellek içi bilet yönetimi.
 - Girdi: contentId, storyboard
 - Çıktı: issue/redeem, render-ticket.json işaretçi dosyası
 
 ### Bileşen 9: studio/render_ticket.py
-- Konum: E:\MERGEN\mergen-os\studio\render_ticket.py (48 satır)
+- Konum: C:\mergen-os\studio\render_ticket.py (48 satır)
 - Sorumluluk: Python tarafında HMAC/SHA-256 bilet, işaretçi ve job.json doğrulaması (ağsız, standart kütüphane).
 - Girdi: job_path, out_dir, MERGEN_RENDER_TICKET ortam değişkeni
 - Çıktı: Boolean (True: yetkili / False: engelli)
 
 ### Bileşen 10: services/core/render-guard.js
-- Konum: E:\MERGEN\mergen-os\services\core\render-guard.js (141 satır)
+- Konum: C:\mergen-os\services\core\render-guard.js (141 satır)
 - Sorumluluk: Yeniden başlatma öncesi süren render, ffmpeg veya python süreçlerini denetleyerek kesintiyi engeller.
 - Girdi: jobs, db, sistem süreç listesi
 - Çıktı: { active: bool, reason, item }
 
 ### Bileşen 11: services/core/jobs.js
-- Konum: E:\MERGEN\mergen-os\services\core\jobs.js (136 satır)
+- Konum: C:\mergen-os\services\core\jobs.js (136 satır)
 - Sorumluluk: Ağır araçların (HEAVY) sohbeti kilitlemeden arka planda çalıştırılması, GPU kuyruk serileştirmesi.
 - Girdi: tool, args, channel
 - Çıktı: { id, state, promise }
 
 ### Bileşen 12: studio/subtitle_tool.py
-- Konum: E:\MERGEN\mergen-os\studio\subtitle_tool.py (65 satır)
+- Konum: C:\mergen-os\studio\subtitle_tool.py (65 satır)
 - Sorumluluk: faster-whisper ile çevrimdışı kelime zamanlamalı altyazı ve transkripsiyon çıkarma.
 - Girdi: Ses dosyası, hedef srt / '-', dil
 - Çıktı: [(word, start, end)] satırları veya srt dosyası
 
 ### Bileşen 13: services/operator/ui-act.js
-- Konum: E:\MERGEN\mergen-os\services\operator\ui-act.js (257 satır)
+- Konum: C:\mergen-os\services\operator\ui-act.js (257 satır)
 - Sorumluluk: Windows UI Automation tıklama/yazma eylemleri, K0 serbest uygulama denetimi (EVERYDAY_PROCS), oturum izni, tehlikeli sözcük ve parola filtresi.
 - Girdi: ui_click / ui_type / ui_session_start parametreleri
 - Çıktı: Eylem sonucu, denetim kaydı
 
 ### Bileşen 14: sidecars/ui_read.py
-- Konum: E:\MERGEN\mergen-os\sidecars\ui_read.py (212 satır)
+- Konum: C:\mergen-os\sidecars\ui_read.py (212 satır)
 - Sorumluluk: Windows pencereleri ve UI Automation ağacını okuma, parola pencerelerini (PRIVATE_PROCS) ve parola alanlarını maskeleme, pencere koordinatları.
 - Girdi: JSON istek (windows | tree | focus)
 - Çıktı: Pencere ve öğe hiyerarşisi, rect koordinatları, gizlilik durumu
 
 ### Bileşen 15: services/operator/screen-tutor.js
-- Konum: E:\MERGEN\mergen-os\services\operator\screen-tutor.js (58 satır)
+- Konum: C:\mergen-os\services\operator\screen-tutor.js (58 satır)
 - Sorumluluk: Program öğretici; UI öğelerinin koordinatlarını hesaplar ve Nixy çentiğine yarı saydam çerçeve/ok/etiket çizim olayı (tutor:point) yayar.
 - Girdi: target, say, window
 - Çıktı: { pointed, label, seconds, shownOnScreen }

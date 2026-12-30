@@ -47,7 +47,7 @@ test('erisilebilirlik: katalogda ayri grup, sesle/yaziyla tanınir', () => {
 
 test('baglanti: HUD kancalari ve alt sayfalar', () => {
   const h = src('apps/hud/index.html');
-  assert.match(h, /<script src="\/assets\/hud-settings\.js"><\/script>\n<script src="\/assets\/hud-a11y\.js"><\/script>\n<script src="\/assets\/hud-keys\.js">/);
+  assert.match(h, /<script src="\/assets\/hud-settings\.js"><\/script>\n(?:<script src="\/assets\/hud-modules\.js"><\/script>\n)?<script src="\/assets\/hud-a11y\.js"><\/script>\n<script src="\/assets\/hud-keys\.js">/);
   assert.match(h, /MergenA11y\.say\(t\)/); assert.match(h, /a11yMs\(90000\)/); assert.match(h, /MergenA11y\.page\(t\)/);
   assert.match(src('apps/hud/assets/hud-jobs.js'), /MergenA11y\.result\(m\)/);
   assert.match(src('apps/hud/assets/hud-vnext.js'), /MergenA11y\.onEvent\(ev, data\)/);

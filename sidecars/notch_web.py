@@ -83,6 +83,7 @@ def serve(win):
             elif op == "input": win.run_js("NX.input(%s,%s)" % (json.dumps(str(m.get("text") or ""), ensure_ascii=True), "true" if m.get("focus") else "false"))
             elif op == "focus": win.run_js("NX.focus()")
             elif op == "run": win.run_js("NX.run(%s)" % ("true" if m.get("on") else "false"))
+            elif op == "whisper": win.run_js("NX.whisper(%s)" % json.dumps(m.get("w") or {}, ensure_ascii=True))
             elif op == "quit": break
         except Exception as e: emit({"a": "error", "error": str(e)[:120]})
     os._exit(0)

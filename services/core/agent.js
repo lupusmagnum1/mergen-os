@@ -14,7 +14,7 @@ const selfHealing = require('./self-healing');
 const { APPROVAL_RISKS } = require('./risk');   // tek kaynak (borc haritasi 2)
 const CORE_LIMITS = require('./limits');        // tek kaynak (borc haritasi 8)
 // Yan etkisi olmayan (durum/liste okuyan) arac adlari: kanit kaydi yazilmaz; canli denemede (kanal 'trial') calisir
-const NO_EFFECT = /^(guard_status|engage_status|ops_|proof_|trust_|time_machine|backup_list|crm_list|product_list|affiliate_list|affiliate_stats|insights|delegate_to|delegate_parallel)/;
+const NO_EFFECT = /^(graph_query|guard_status|engage_status|ops_|proof_|trust_|time_machine|backup_list|crm_list|product_list|affiliate_list|affiliate_stats|insights|delegate_to|delegate_parallel)/;
 // Canli deneme kanali (operator/live-trial.js): gercek sohbet yolu, ama hicbir sey yazilmaz, onay istegi olusmaz, hafizaya girmez
 const TRIAL = 'trial';
 const MAX_STEPS = parseInt(process.env.AGENT_MAX_STEPS || '24', 10);

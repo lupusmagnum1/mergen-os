@@ -22,7 +22,7 @@ Kendi kodlama ajanlarınız (Claude Code, Codex, VS Code, Antigravity) kendi abo
 
 ## Kurulum
 
-Aşağıda `<DEPO>` Mergen klasörünün tam yoludur (ör. `E:\MERGEN\mergen-os`). Mergen çalışıyor olmalıdır. İstemcilerin ayar biçimi sürüme göre değişebilir; çalışmazsa istemcinin "MCP sunucusu ekle" belgesine bakın: komut her zaman `node <DEPO>\scripts\mergen-mcp.js` (stdio) ya da adres `http://127.0.0.1:3000/api/mcp` (HTTP) olur.
+Aşağıda `<DEPO>` Mergen klasörünün tam yoludur (ör. `C:\mergen-os`). Mergen çalışıyor olmalıdır. İstemcilerin ayar biçimi sürüme göre değişebilir; çalışmazsa istemcinin "MCP sunucusu ekle" belgesine bakın: komut her zaman `node <DEPO>\scripts\mergen-mcp.js` (stdio) ya da adres `http://127.0.0.1:3000/api/mcp` (HTTP) olur.
 
 ### Claude Code
 

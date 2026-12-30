@@ -940,6 +940,48 @@ const tools = [
         });
       });
     }
+  },
+  {
+    name: 'graph_query', risk: 'read',
+    description: 'Mergen ya da global bilgi grafigini (graphify) sorgular; kod/mimari/dokuman sorularinda hizli alt-grafik doner.',
+    parameters: {
+      type: 'object',
+      properties: {
+        question: { type: 'string', description: 'Sorgu cumlesi veya dugum/sembol adi (or. "capabilityBlock", "agent.js")' },
+        project: { type: 'string', enum: ['mergen', 'global'], description: 'Hedef grafik (varsayilan: mergen)' },
+        mode: { type: 'string', enum: ['query', 'explain', 'path'], description: 'Sorgu kipi (varsayilan: query)' },
+        target: { type: 'string', description: 'mode="path" iken hedef dugum adi' },
+        budget: { type: 'integer', description: 'Token butcesi (200-4000, varsayilan: 1200)' }
+      },
+      required: ['question']
+    },
+    execute: (a = {}) => {
+      const q = String(a.question || '').trim();
+      if (!q) return { ok: false, error: 'QUESTION_REQUIRED' };
+      const project = ['mergen', 'global'].includes(a.project) ? a.project : 'mergen';
+      const mode = ['query', 'explain', 'path'].includes(a.mode) ? a.mode : 'query';
+      const budget = Math.min(4000, Math.max(200, Number.isFinite(Number(a.budget)) ? Math.round(Number(a.budget)) : 1200));
+      const graphPaths = {
+        mergen: process.env.MERGEN_GRAPH_PATH || (fs.existsSync(path.join(process.cwd(), 'graphify-out', 'graph.json')) ? path.join(process.cwd(), 'graphify-out', 'graph.json') : path.join(__dirname, '..', '..', 'graphify-out', 'graph.json')),
+        global: process.env.GLOBAL_GRAPH_PATH || path.join(os.homedir(), '.graphify', 'global-graph.json')
+      };
+      const graphPath = graphPaths[project];
+      if (!fs.existsSync(graphPath)) return { ok: false, error: 'GRAPH_NOT_FOUND', project, path: graphPath };
+      const localBin = path.join(os.homedir(), '.local', 'bin', process.platform === 'win32' ? 'graphify.exe' : 'graphify');
+      const bin = process.env.GRAPHIFY_BIN || (fs.existsSync(localBin) ? localBin : 'graphify');
+      const args = mode === 'explain'
+        ? ['explain', q, '--graph', graphPath]
+        : mode === 'path'
+          ? ['path', q, String(a.target || '').trim() || q, '--graph', graphPath]
+          : ['query', q, '--graph', graphPath, '--budget', String(budget)];
+      return new Promise(resolve => {
+        execFile(bin, args, { env: require('./safety').childEnv(), windowsHide: true, timeout: 45000, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
+          const out = String(stdout || '').trim();
+          if (err && !out) return resolve({ ok: false, error: err.killed ? 'GRAPH_QUERY_TIMEOUT' : 'GRAPH_QUERY_FAILED', detail: String(stderr || err.message).slice(0, 500) });
+          resolve({ ok: true, project, mode, result: out.slice(0, 8000) });
+        });
+      });
+    }
   }
 ];
 

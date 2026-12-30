@@ -3,7 +3,7 @@ Yedeği geri yüklemek için aşağıdaki adımları izleyin. Bu işlem, proje k
 ---
 
 🔁 Yedek Geri Yükleme Adımları
-*(E:\MERGEN\mergen-os klasörünüz için)*
+*(C:\mergen-os klasörünüz için)*
 
 Tüm programları kapatın
 Editörler (VS Code, Notepad++ vb.), terminal pencereleri ve dosya gezgininde açık olan klasörleri kapatın.
@@ -12,12 +12,12 @@ PowerShell'i Yönetici olarak açın (isteğe bağlı ama önerilir)
 Başlat → "PowerShell" → sağ tık → "Yönetici olarak çalıştır".
 Yedeğin varlığını kontrol edin
 
-   Test-Path "E:\MERGEN\mergen-os\backups\auto\2026-10-14-02-08"
+   Test-Path "C:\mergen-os\backups\auto\2026-10-14-02-08"
    
 Çıktı True olmalı. False ise yedeğin adı veya yolu farklı olabilir (yedek alma zamanını kontrol edin).
 Geri yükleme komutunu çalıştırın
 
-   robocopy "E:\MERGEN\mergen-os\backups\auto\2026-10-14-02-08" "E:\MERGEN\mergen-os" /MIR /COPYALL /R:2 /W:5
+   robocopy "C:\mergen-os\backups\auto\2026-10-14-02-08" "C:\mergen-os" /MIR /COPYALL /R:2 /W:5
    
 Açıklamalar:
 /MIR = Kaynakla destination'ı tam olarak eşleştir (ekstra dosyaları siler, eksiklerini kopyalar).
@@ -27,7 +27,7 @@ Doğrulama
 Komut tamamlandıktan sonra, birkaç dosyayı kontrol edin:
 
      # Örnek: apps/hud/index.html'in son değiştirilme zamanını yedekle karşılaştır
-     (Get-Item "E:\MERGEN\mergen-os\apps\hud\index.html").LastWriteTime
+     (Get-Item "C:\mergen-os\apps\hud\index.html").LastWriteTime
      
 Bu zaman, yedek alınan tarihe/saatine (14.10.2026 02:08) çok yakın olmalıdır.
 ---

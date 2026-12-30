@@ -22,7 +22,7 @@ os.environ["HIP_VISIBLE_DEVICES"] = ""
 os.environ["ROCR_VISIBLE_DEVICES"] = ""
 
 # Add CUDA 12 dlls (cublas64_12.dll, cudart64_12.dll) to PATH/DLL directory for ctranslate2 / Faster-Whisper
-_sdcpp_bin = r"E:\MERGEN\skills\sdcpp\bin"
+_sdcpp_bin = os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "sdcpp", "bin")
 if os.path.exists(_sdcpp_bin):
     if _sdcpp_bin not in os.environ.get("PATH", ""):
         os.environ["PATH"] = _sdcpp_bin + os.pathsep + os.environ.get("PATH", "")
@@ -1049,10 +1049,10 @@ def pick_media(query, want="video"):
 # ------------------------------------------------------------------ yapay zeka gorselleri (FLUX.1-schnell, stable-diffusion.cpp, yerel)
 _sd_cands = [
     os.environ.get("SDCPP_DIR"),
-    os.path.join(os.environ.get("MERGEN_HOME", r"E:\MERGEN"), "skills", "sdcpp"),
-    r"E:\MERGEN\skills\sdcpp"
+    os.path.join(os.environ.get("MERGEN_HOME") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "sdcpp"),
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "sdcpp")
 ]
-SD_DIR = next((p for p in _sd_cands if p and os.path.exists(p)), r"E:\MERGEN\skills\sdcpp")
+SD_DIR = next((p for p in _sd_cands if p and os.path.exists(p)), os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "sdcpp"))
 STYLE = {"ai": "sleek futuristic tech aesthetic, cyan and deep blue neon accents, cinematic lighting, ultra detailed",
          "crypto": "cinematic finance aesthetic, emerald green and dark tones, dramatic volumetric light, ultra detailed",
          "mergen": "dark crimson and cyan sci-fi command center aesthetic, holographic, cinematic, ultra detailed",
